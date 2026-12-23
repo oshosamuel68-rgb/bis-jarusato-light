@@ -1,4 +1,5 @@
-# Tells Netlify where the web pages and the server code are.
+# Tells Netlify how to put the website together.
 [build]
+  command = "mkdir -p public netlify/functions && cp index.html reports.html shared.js style.css public/ && cp reports.mjs netlify/functions/"
   publish = "public"
   functions = "netlify/functions"
