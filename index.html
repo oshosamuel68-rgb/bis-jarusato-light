@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report a problem | BIS Cafeteria Lights</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap">
+  <p>BIS Cafeteria Lights</p>
+  <nav><a href="/" aria-current="page">Report a problem</a><a href="/reports.html">See all reports</a></nav>
+</div></header>
+<main class="wrap">
+  <!-- PROBLEM: Samuel, change the next two lines into your own words. -->
+  <h1>Is a cafeteria light bothering you?</h1>
+  <p class="lead">Some lights in the BIS cafeteria flicker, and students eating on that side can't see their food properly. Tell us what you see, and the AI will put the most urgent reports first.</p>
+
+  <form id="form">
+    <label for="place">Where in the cafeteria?</label>
+    <input id="place" maxlength="80" required autocomplete="off" placeholder="For example: tables by the door">
+    <label for="problem">What is wrong?</label>
+    <textarea id="problem" minlength="5" maxlength="500" required placeholder="What did you see? How does it affect people?"></textarea>
+    <p class="hint">Everyone can read reports, so please don't write anyone's name. Google's AI reads them too.</p>
+    <button id="send">Send report</button>
+  </form>
+  <div id="result" role="status"></div>
+</main>
+<script src="shared.js"></script>
+<script>
+const form = document.getElementById("form"), send = document.getElementById("send"), result = document.getElementById("result");
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  send.disabled = true; send.textContent = "The AI is reading your report…"; result.replaceChildren();
+  try {
+    const data = await api({ place: form.place.value, problem: form.problem.value });
+    result.append(el("h2", "", "Report sent. Thank you!"));
+    if (data.aiError) result.append(el("p", "msg", "Your report is saved, but the AI has not scored it yet. " + data.aiError));
+    result.append(card(data.report));
+    const link = el("a", "btn", "See where it is on the list"); link.href = "/reports.html"; result.append(link);
+    form.reset();
+    result.scrollIntoView({ behavior: "smooth" });
+  } catch (err) { result.append(el("p", "msg", err.message)); }
+  send.disabled = false; send.textContent = "Send report";
+});
+</script>
+</body>
+</html>

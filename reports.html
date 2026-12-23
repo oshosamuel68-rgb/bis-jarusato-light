@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All reports | BIS Cafeteria Lights</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap">
+  <p>BIS Cafeteria Lights</p>
+  <nav><a href="/">Report a problem</a><a href="/reports.html" aria-current="page">See all reports</a></nav>
+</div></header>
+<main class="wrap">
+  <h1>Most urgent first</h1>
+  <p class="lead">The AI reads each report and scores it from 1 to 5.</p>
+  <details><summary>How does the AI decide?</summary><p>These are the exact instructions it gets:</p><pre id="rules"></pre></details>
+  <div id="msg" role="status"></div>
+  <section id="waiting" hidden>
+    <h2>Waiting for the AI</h2>
+    <button id="ask" style="margin:0 0 16px">Ask the AI to score these</button>
+    <div id="waitlist"></div>
+  </section>
+  <section id="done" hidden><h2>Sorted by the AI</h2><div id="list"></div></section>
+</main>
+<script src="shared.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let waiting = [];
+async function load() {
+  const data = await api();
+  $("rules").textContent = data.instructions;
+  waiting = data.reports.filter((r) => !r.urgency);
+  const scored = data.reports.filter((r) => r.urgency);
+  $("waitlist").replaceChildren(...waiting.map(card));
+  $("list").replaceChildren(...scored.map(card));
+  $("waiting").hidden = !waiting.length;
+  $("done").hidden = !scored.length;
+}
+function say(text) { $("msg").replaceChildren(...(text ? [el("p", "msg", text)] : [])); }
+$("ask").addEventListener("click", async () => {
+  const b = $("ask"), todo = [...waiting];
+  let problem = "";
+  b.disabled = true; say("");
+  try {
+    for (let i = 0; i < todo.length; i++) {
+      b.textContent = `Scoring ${i + 1} of ${todo.length}…`;
+      const data = await api({ retry: todo[i].id });
+      if (data.aiError) { problem = data.aiError; break; }
+    }
+    await load();
+  } catch (e) { problem = e.message; }
+  say(problem);
+  b.disabled = false; b.textContent = "Ask the AI to score these";
+});
+say("Loading reports…");
+load().then(() => say("")).catch((e) => say(e.message));
+</script>
+</body>
+</html>

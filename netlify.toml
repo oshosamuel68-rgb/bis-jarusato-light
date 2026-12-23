@@ -1,0 +1,4 @@
+# Tells Netlify where the web pages and the server code are.
+[build]
+  publish = "public"
+  functions = "netlify/functions"
